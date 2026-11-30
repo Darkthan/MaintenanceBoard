@@ -14,6 +14,7 @@ datasource db {
 // Les tableaux (photos, transports) sont stockés en String (JSON sérialisé).
 
 model User {
+  digestSchedules DigestSchedule[]
   meetings Meeting[]
   roomVisits RoomVisit[]
   roomVisitMedia RoomVisitMedia[]
@@ -1019,4 +1020,22 @@ model Meeting {
 
   @@index([scheduledAt, createdAt])
   @@map("meetings")
+}
+
+model DigestSchedule {
+  id          String    @id @default(uuid())
+  userId      String
+  name        String
+  cron        String
+  days        Int
+  sections    String
+  enabled     Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  lastRunAt   DateTime?
+  lastResult  String?
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("digest_schedules")
 }

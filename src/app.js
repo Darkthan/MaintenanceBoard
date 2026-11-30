@@ -169,6 +169,7 @@ const agentCheckinLimiter = rateLimit({
 app.use('/api/agents/checkin', agentCheckinLimiter);
 app.use('/api/agents/sessions', agentCheckinLimiter);
 app.use('/api/agents', require('./routes/agents'));
+app.use('/api/settings/digests', require('./routes/digests'));
 app.use('/api/settings', require('./routes/settings'));
 app.use('/api/suppliers', require('./routes/suppliers'));
 app.use('/api/stock', require('./routes/stock'));

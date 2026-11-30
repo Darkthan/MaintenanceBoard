@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const router = express.Router();
 const { requireAuth } = require('../middleware/auth');
+const { buildInterventionAccessClauses } = require('../utils/interventionAccess');
 const { requireAdmin } = require('../middleware/roles');
 const { uploadPhoto } = require('../middleware/upload');
 const {
@@ -162,17 +163,6 @@ function buildCheckupEquipmentWhere({ search, building, roomId, type }) {
   }
 
   return clauses.length === 1 ? clauses[0] : { AND: clauses };
-}
-
-function buildInterventionAccessClauses(user, techId) {
-  if (user.role === 'TECH') {
-    if (techId && techId !== user.id) {
-      return [{ kind: 'CHECKUP' }, { techId: user.id }];
-    }
-    return [{ OR: [{ techId: user.id }, { kind: 'CHECKUP' }] }];
-  }
-
-  return techId ? [{ techId }] : [];
 }
 
 async function syncCheckupInterventionStatus(interventionId) {
