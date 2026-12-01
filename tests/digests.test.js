@@ -67,7 +67,7 @@ test('sends selected content once for a claimed minute and preserves ticket perm
   prisma.digestSchedule.findMany.mockResolvedValue([{ ...payload, id: 'schedule', sections: 'tickets', user }]);
   prisma.digestSchedule.updateMany
     .mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 1 }).mockResolvedValueOnce({ count: 0 });
-  prisma.intervention.findMany.mockResolvedValue([{ title: 'Vidéo', room: { name: '105' } }]);
+  prisma.intervention.findMany.mockResolvedValue([{ title: 'Vidéo <script>', room: { name: '105' } }]);
   const sendMail = jest.fn().mockResolvedValue({});
   createSmtpTransporter.mockReturnValue({ from: 'app@example.com', transporter: { sendMail, close: jest.fn() } });
 
@@ -76,8 +76,13 @@ test('sends selected content once for a claimed minute and preserves ticket perm
 
   expect(sendMail).toHaveBeenCalledTimes(1);
   expect(sendMail.mock.calls[0][0]).toMatchObject({
-    to: { address: 'contact@example.com' }, text: expect.stringContaining('Vidéo — 105')
+    to: { address: 'contact@example.com' }, text: expect.stringContaining('Vidéo <script> — 105'),
+    html: expect.stringContaining('Vidéo &lt;script&gt; — 105')
   });
+  const { html } = sendMail.mock.calls[0][0];
+  expect(html).toContain('Ouvrir MaintenanceBoard');
+  expect(html).not.toContain('<script>');
+  expect(html).not.toContain('Tâches planifiées');
   expect(prisma.todo.findMany).not.toHaveBeenCalled();
   expect(prisma.loanReservation.findMany).not.toHaveBeenCalled();
   expect(prisma.intervention.findMany.mock.calls[0][0].where).toMatchObject({

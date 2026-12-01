@@ -18,6 +18,43 @@ function digestRecipient(user) {
   return [user.contactEmail, user.email].map(email => email?.trim()).find(isValidEmail) || null;
 }
 
+function escapeHtml(value) {
+  const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(value).replace(/[&<>"']/g, character => entities[character]);
+}
+
+function renderDigestHtml(name, dateLabel, blocks, appUrl) {
+  const sections = blocks.map(({ title, rows }) => `
+    <tr><td style="padding:0 24px 20px">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid #dbe5f1;border-radius:12px">
+        <tr><td style="background:#eff6ff;padding:12px 16px">
+          <h2 style="margin:0;color:#1e3a8a;font-size:16px">${escapeHtml(title)}</h2>
+        </td></tr>
+        ${rows.map(row => `<tr><td style="padding:10px 16px;border-top:1px solid #e2e8f0;font-size:14px;line-height:1.5;overflow-wrap:anywhere">${escapeHtml(row)}</td></tr>`).join('')}
+      </table>
+    </td></tr>`).join('');
+
+  return `<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;background:#f1f5f9;color:#1e293b;font-family:Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f1f5f9">
+<tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#ffffff;border:1px solid #dbe5f1;border-radius:16px;text-align:left">
+  <tr><td style="padding:24px;background:#172554;color:#ffffff;border-radius:15px 15px 0 0">
+    <p style="margin:0 0 10px;color:#bfdbfe;font-size:13px;font-weight:bold">MaintenanceBoard</p>
+    <h1 style="margin:0;font-size:24px;line-height:1.25;overflow-wrap:anywhere">${escapeHtml(name)}</h1>
+    <p style="margin:8px 0 0;color:#dbeafe;font-size:14px">${escapeHtml(dateLabel)}</p>
+  </td></tr>
+  <tr><td height="20"></td></tr>
+  ${sections}
+  <tr><td style="padding:0 24px 24px">
+    <a href="${escapeHtml(appUrl)}" style="display:inline-block;background:#1d4ed8;color:#ffffff;border-radius:8px;padding:12px 16px;text-decoration:none;font-size:14px;font-weight:bold">Ouvrir MaintenanceBoard</a>
+  </td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+}
+
 async function buildDigest(schedule, localTime) {
   const start = parisMidnight(localTime, 0);
   const end = parisMidnight(localTime, schedule.days);
@@ -65,13 +102,20 @@ async function buildDigest(schedule, localTime) {
 
   const blocks = await Promise.all(sections.map(async key => {
     const rows = await queries[key]();
-    const lines = rows.slice(0, LIMIT).map(row => '• ' + row);
-    if (rows.length > LIMIT) lines.push('Autres éléments disponibles dans MaintenanceBoard.');
-    return [SECTION_NAMES[key], ...(lines.length ? lines : ['Aucun élément.'])].join('\n');
+    return { title: SECTION_NAMES[key], rows: rows.slice(0, LIMIT), truncated: rows.length > LIMIT };
+  }));
+  const overflow = 'Autres éléments disponibles dans MaintenanceBoard.';
+  const empty = 'Aucun élément.';
+  const textBlocks = blocks.map(({ title, rows, truncated }) => [
+    title, ...(rows.length ? rows.map(row => '• ' + row) : [empty]), ...(truncated ? [overflow] : [])
+  ].join('\n'));
+  const htmlBlocks = blocks.map(({ title, rows, truncated }) => ({
+    title, rows: rows.length ? [...rows, ...(truncated ? [overflow] : [])] : [empty]
   }));
   return {
     subject: '[MaintenanceBoard] ' + schedule.name.replace(/[\r\n]+/g, ' ') + ' — ' + dateLabel,
-    text: [schedule.name + ' — ' + dateLabel, ...blocks, config.appUrl].join('\n\n')
+    text: [schedule.name + ' — ' + dateLabel, ...textBlocks, config.appUrl].join('\n\n'),
+    html: renderDigestHtml(schedule.name, dateLabel, htmlBlocks, config.appUrl)
   };
 }
 
