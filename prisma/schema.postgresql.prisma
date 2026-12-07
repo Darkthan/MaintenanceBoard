@@ -1066,4 +1066,14 @@ model DigestSchedule {
   @@map("digest_schedules")
 }
 
+model VulnerabilitySnapshot {
+  id         String   @id
+  capturedAt DateTime
+  payload    String
+}
 
+model VulnerabilityFollowup {
+  id     String    @id
+  status String
+  until  DateTime?
+}
