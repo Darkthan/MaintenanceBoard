@@ -1,0 +1,18 @@
+{
+  "agents": {
+    "wazuh-cluster/001": {
+      "site": "Campus",
+      "vlan": "99",
+      "exposure": "restreint",
+      "criticalAsset": true
+    },
+    "wazuh-cluster/002": {
+      "site": "Lycée",
+      "vlan": "2",
+      "exposure": "interne",
+      "criticalAsset": false
+    }
+  },
+  "msrcMonths": [],
+  "debianSourcePackages": {}
+}

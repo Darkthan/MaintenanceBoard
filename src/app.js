@@ -156,6 +156,7 @@ app.use('/api/messages', require('./routes/messages'));
 app.use('/api/knowledge-base', require('./routes/knowledgeBase'));
 app.use('/api/user-documentation', require('./routes/userDocumentation'));
 app.use('/api/supervision', require('./routes/supervision'));
+app.use('/api/vulnerabilities', require('./routes/vulnerabilities'));
 app.use('/api/ip-networks', require('./routes/ipAddressing').router);
 app.use('/api/orders', require('./routes/orders'));
 app.use('/api/qrcode', require('./routes/qrcode'));

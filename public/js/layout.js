@@ -1910,6 +1910,7 @@ function renderNav(activePage) {
   ];
 
   if (['ADMIN', 'TECH'].includes(user.role)) {
+    navItems.push({ href: '/vulnerabilities.html', label: 'Vulnérabilités', icon: 'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11m0-14v4m0 4h.01', id: 'vulnerabilities' });
     navItems.push({ href: '/meetings.html', label: 'Réunions', icon: 'M8 7V3m8 4V3M3 11h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z', id: 'meetings' });
     navItems.push({ href: '/user-documentation.html', label: 'Guides utilisateurs', icon: 'M12 6v15m0-15C8 3 4 4 3 5v14c3-2 6-2 9 2m0-15c4-3 8-2 9-1v14c-3-2-6-2-9 2', id: 'user-documentation' });
   }
