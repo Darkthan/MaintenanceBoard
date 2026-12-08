@@ -35,7 +35,8 @@ const ticketAttachmentStorage = multer.diskStorage({
 
 const uploadTicketAttachment = multer({
   storage: ticketAttachmentStorage,
-  limits: { fileSize: TICKET_ATTACHMENT_INPUT_MAX_BYTES },
+  limits: {
+    fieldNestingDepth: 0, fileSize: TICKET_ATTACHMENT_INPUT_MAX_BYTES },
   fileFilter: (_req, file, cb) => {
     ALLOWED_TICKET_ATTACHMENT_MIMES.includes(file.mimetype)
       ? cb(null, true)

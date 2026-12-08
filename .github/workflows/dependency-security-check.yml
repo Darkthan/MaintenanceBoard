@@ -1,0 +1,32 @@
+name: Validate dependency security updates
+on:
+  push:
+    branches: [fix/security-dependencies]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/security-dependencies
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --package-lock-only --ignore-scripts --no-audit --save-exact multer@2.2.0 nodemailer@10.6.3 https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm test -- --runInBand
+        env:
+          NODE_ENV: test
+          DATABASE_URL: file:./prisma/test.db
+          JWT_SECRET: ci-test-secret-key
+          SESSION_SECRET: ci-session-secret
+      - name: Commit verified dependency changes
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add package.json package-lock.json
+          git commit -m 'fix: mettre à jour Multer, SheetJS et Nodemailer'
+          git push
